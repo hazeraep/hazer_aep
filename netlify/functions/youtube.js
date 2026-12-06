@@ -4,7 +4,7 @@
 // Playlist IDs can be changed without editing code: set SHORTS_PLAYLIST_ID and
 // TUTORIALS_PLAYLIST_ID in Netlify > Project configuration > Environment variables.
 const SHORTS = process.env.SHORTS_PLAYLIST_ID || 'UUSHodj5gWYLCS2axQpl1d10jw';
-const TUTORIALS = process.env.TUTORIALS_PLAYLIST_ID || 'TUTORIALS_PLAYLIST_ID'; // <- put your Tutorials playlist ID here (starts with PL)
+const TUTORIALS = process.env.TUTORIALS_PLAYLIST_ID || 'PLSoTuS5ZkHFg'; // <- put your Tutorials playlist ID here (starts with PL)
 
 const unescapeXml = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
 
