@@ -52,6 +52,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:
 .stat{min-width:230px;padding:20px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(var(--br),.05)}
 .stat strong{display:block;font:400 2.6rem/1.1 var(--disp);color:var(--b);text-shadow:0 0 16px rgba(var(--cr),.5)}
 .stat span{color:var(--mut);font-size:.95rem}
+.live{display:none;align-items:center;gap:6px;margin-left:12px;font:600 .7rem var(--body);letter-spacing:.2em;color:var(--c);vertical-align:middle}
+.stat.isl .live{display:inline-flex}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:lp 1.4s ease-in-out infinite}
+@keyframes lp{50%{opacity:.25;transform:scale(.65)}}
 /* sections */
 section.s{max-width:1100px;margin:0 auto;padding:clamp(60px,9vw,110px) 5vw}
 .kick{color:var(--c);letter-spacing:.4em;font-size:.78rem;font-weight:600;margin-bottom:8px}
@@ -109,7 +113,7 @@ footer{text-align:center;padding:36px 5vw 50px;color:var(--mut);font-size:.9rem;
   <div class="title disp reveal">HAZER AEP</div>
   <p class="tag reveal" style="--d:.1s">I make <b>“Reverse Edits”</b> and also <b>“Smooth Edits”</b> with smooth transitions.</p>
   <div class="stats">
-    <div class="stat reveal" style="--d:.2s"><strong>400+</strong><span>YouTube Subscribers</span></div>
+    <div class="stat reveal" style="--d:.2s"><strong id="subs">400+</strong><span>YouTube Subscribers</span><em class="live"><i></i>LIVE</em></div>
     <div class="stat reveal" style="--d:.3s"><strong>MANY</strong><span>presets &amp; software in my Discord</span></div>
   </div>
 </header>
@@ -170,11 +174,29 @@ function reveal(){
 d.getElementById('play').addEventListener('click',function(){
   intro.classList.add('hide');d.body.classList.remove('locked');
   setTimeout(function(){intro.style.display='none'},800);
-  setTimeout(reveal,200);
+  setTimeout(reveal,200);setTimeout(startSubs,300);
 });
 d.querySelectorAll('[data-go]').forEach(function(b){
   b.addEventListener('click',function(){var t=d.getElementById(b.getAttribute('data-go'));if(t)t.scrollIntoView({behavior:'smooth',block:'center'})});
 });
+/* live subscriber count (data comes from /api/subs) */
+var subEl=d.getElementById('subs'),subBox=subEl.parentNode,subCur=0,subT,subDone=false;
+subEl.style.visibility='hidden';
+function subFallback(){if(!subDone){subEl.textContent='400+';subEl.style.visibility='visible'}}
+function countTo(n){
+  var from=subCur,t0=null;cancelAnimationFrame(subT);
+  function step(t){if(t0===null)t0=t;var k=Math.min((t-t0)/1400,1);subCur=Math.round(from+(n-from)*(1-Math.pow(1-k,3)));subEl.textContent=subCur.toLocaleString('en-US');if(k<1)subT=requestAnimationFrame(step)}
+  subT=requestAnimationFrame(step);
+}
+function loadSubs(){
+  var tm=setTimeout(subFallback,8000);
+  fetch('/api/subs').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    clearTimeout(tm);if(typeof j.count!=='number')throw 0;
+    if(!subDone){subEl.textContent='0';subDone=true}
+    subEl.style.visibility='visible';subBox.classList.add('isl');countTo(j.count);
+  }).catch(function(){clearTimeout(tm);subFallback()});
+}
+function startSubs(){loadSubs();setInterval(loadSubs,300000)}
 /* auto-updating YouTube sections (data comes from /api/youtube) */
 var YT='https://www.youtube.com/@HAZERAEP/videos',shortEl=d.getElementById('short'),tutsEl=d.getElementById('tuts');
 function el(t,c,x){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}

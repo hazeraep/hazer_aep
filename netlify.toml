@@ -7,3 +7,8 @@
   from = "/api/youtube"
   to = "/.netlify/functions/youtube"
   status = 200
+
+[[redirects]]
+  from = "/api/subs"
+  to = "/.netlify/functions/subs"
+  status = 200
